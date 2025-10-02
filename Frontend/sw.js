@@ -66,7 +66,8 @@ self.addEventListener('fetch', event => {
 
   // Skip API requests - always go to network
   if (event.request.url.includes('/api/') || 
-      event.request.url.includes('localhost:8080')) {
+      event.request.url.includes('localhost:8080') ||
+      event.request.url.includes('crowdshield-ais-powered-crowd-disaster.onrender.com')) {
     return;
   }
 

@@ -6060,7 +6060,7 @@ function saveAlertToDatabase(alertResult) {
     };
     
     // Save to MySQL database via backend API
-    fetch('http://localhost:8080/api/alerts', {
+    fetch(`${API_BASE_URL}/alerts`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
