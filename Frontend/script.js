@@ -1,5 +1,8 @@
 // =============== GLOBAL VARIABLES ===============
 let map;
+// API Base URL for the deployed backend
+const API_BASE_URL = "https://crowdshield-ais-powered-crowd-disaster.onrender.com/api";
+
 let charts = {};
 let updateInterval;
 let isLoggedIn = false;
@@ -616,7 +619,7 @@ function checkOvercrowdingStatus() {
     updateOvercrowdingAlertMessage("Monitoring Active");
 
     // Fetch latest density data to check overcrowding status
-    fetch("http://localhost:8080/api/density")
+    fetch(`${API_BASE_URL}/density`)
         .then(response => response.json())
         .then(data => {
             let isOvercrowding = false;
@@ -738,7 +741,7 @@ async function handleLogin(e) {
     }
 
     try {
-        const response = await fetch('http://localhost:8080/api/login', {
+        const response = await fetch(`${API_BASE_URL}/login`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -1693,8 +1696,8 @@ function refreshDatabaseData() {
 
     // Fetch fresh data from MySQL database
     Promise.all([
-        fetch('http://localhost:8080/api/density').catch(() => ({ json: () => [] })),
-        fetch('http://localhost:8080/api/alerts').catch(() => ({ json: () => [] }))
+        fetch(`${API_BASE_URL}/density`).catch(() => ({ json: () => [] })),
+        fetch(`${API_BASE_URL}/alerts`).catch(() => ({ json: () => [] }))
     ]).then(async ([densityRes, alertsRes]) => {
         const densityData = await densityRes.json().catch(() => []);
         const alertsData = await alertsRes.json().catch(() => []);
@@ -3675,7 +3678,7 @@ function fetchSafeRoutes(startCoords, destCoords) {
         destination: { lat: destCoords.lat, lng: destCoords.lng }
     };
 
-    return fetch('http://localhost:8080/api/routes/calculate', {
+    return fetch(`${API_BASE_URL}/routes/calculate`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -4309,7 +4312,7 @@ function addNewAlert(alertData) {
         lastSavedAlerts.set(alertKey, now);
         
         const timestamp = new Date().toISOString();
-        fetch('http://localhost:8080/api/alerts', {
+        fetch(`${API_BASE_URL}/alerts`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ zoneId, type: normalizedType, message, status: 'active', timestamp })
@@ -4514,7 +4517,7 @@ function toggleHeatmapLayers() {
 // =============== BACKEND API INTEGRATION ===============
 // Function to fetch and display density data from backend
 function fetchDensityData() {
-    fetch("http://localhost:8080/api/density")
+    fetch(`${API_BASE_URL}/density`)
         .then(response => response.json())
         .then(data => {
             console.log("Density Data from Backend:", data);
@@ -4530,7 +4533,7 @@ function fetchDensityData() {
 
 // Function to fetch and display alerts from backend
 function fetchAlerts() {
-    fetch("http://localhost:8080/api/alerts")
+    fetch(`${API_BASE_URL}/alerts`)
         .then(response => response.json())
         .then(data => {
             console.log("Alerts from Backend:", data);
@@ -4540,7 +4543,7 @@ function fetchAlerts() {
         .catch(error => console.error("Error fetching alerts:", error));
 
     // Also fetch and render alert history
-    fetch("http://localhost:8080/api/alerts/history")
+    fetch(`${API_BASE_URL}/alerts/history`)
         .then(response => response.json())
         .then(history => {
             updateAlertHistoryUI(history);
@@ -4551,7 +4554,7 @@ function fetchAlerts() {
 
 // Function to fetch and display routes from backend
 function fetchRoutes() {
-    fetch("http://localhost:8080/api/routes")
+    fetch(`${API_BASE_URL}/routes`)
         .then(response => response.json())
         .then(data => {
             console.log("Routes from Backend:", data);
@@ -4563,7 +4566,7 @@ function fetchRoutes() {
 
 // Fetch database-driven forecast and update chart + table
 function fetchForecast() {
-    fetch("http://localhost:8080/api/forecast")
+    fetch(`${API_BASE_URL}/forecast`)
         .then(response => response.json())
         .then(payload => {
             const zones = Array.isArray(payload && payload.zones) ? payload.zones : [];
@@ -5325,7 +5328,7 @@ function sendDetectionData(count) {
     // Optimistically update UI with the latest detection before backend refresh
     updateStatusIndicatorsWithRealData({ zoneId: 1, count: count, density: densityLevel });
 
-    fetch('http://localhost:8080/api/density', {
+    fetch(`${API_BASE_URL}/density`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -6129,7 +6132,7 @@ function loadFullHistoryData() {
     `;
     
     // Fetch complete history from backend
-    fetch('http://localhost:8080/api/alerts/history')
+    fetch(`${API_BASE_URL}/alerts/history`)
         .then(response => response.json())
         .then(history => {
             displayFullHistory(history);
@@ -6591,8 +6594,8 @@ function loadRiskForecastData() {
     
     // Fetch recent alerts and density data from MySQL
     Promise.all([
-        fetch('http://localhost:8080/api/alerts/history').catch(() => ({ json: () => [] })),
-        fetch('http://localhost:8080/api/density').catch(() => ({ json: () => [] }))
+        fetch(`${API_BASE_URL}/alerts/history`).catch(() => ({ json: () => [] })),
+        fetch(`${API_BASE_URL}/density`).catch(() => ({ json: () => [] }))
     ]).then(async ([alertsRes, densityRes]) => {
         const alerts = await alertsRes.json().catch(() => []);
         const density = await densityRes.json().catch(() => []);
@@ -6744,8 +6747,8 @@ function preDeployResources() {
     
     // Fetch current database data to determine what resources are needed
     Promise.all([
-        fetch('http://localhost:8080/api/alerts/history').catch(() => ({json: () => []})),
-        fetch('http://localhost:8080/api/density').catch(() => ({json: () => []}))
+        fetch(`${API_BASE_URL}/alerts/history`).catch(() => ({json: () => []})),
+        fetch(`${API_BASE_URL}/density`).catch(() => ({json: () => []}))
     ]).then(async ([alertsRes, densityRes]) => {
         const alerts = await alertsRes.json().catch(() => []);
         const density = await densityRes.json().catch(() => []);
@@ -7764,7 +7767,7 @@ function startDatabaseScan() {
     // Fetch data from backend to get results
     fetchDataForScan().then(data => {
         setTimeout(() => {
-            scanStatusText.textContent = 'Scan Complete.';
+            scanStatusText.textContent = 'Scan Complete';
             scanLight.classList.remove('scanning');
             scanLight.classList.add('complete');
             scanProgress.style.width = '100%';
@@ -7790,8 +7793,8 @@ async function fetchDataForScan() {
     // This simulates fetching new records since the last scan.
     // In a real app, you might pass a timestamp to the backend.
     const [alertsRes, densityRes] = await Promise.all([
-        fetch('http://localhost:8080/api/alerts').catch(() => ({ json: () => [] })),
-        fetch('http://localhost:8080/api/density').catch(() => ({ json: () => [] }))
+        fetch(`${API_BASE_URL}/alerts`).catch(() => ({ json: () => [] })),
+        fetch(`${API_BASE_URL}/density`).catch(() => ({ json: () => [] }))
     ]);
 
     const alerts = await alertsRes.json();

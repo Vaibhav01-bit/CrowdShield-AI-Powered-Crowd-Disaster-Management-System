@@ -18,7 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "https://crowd-shield-ai-powered-crowd-disas.vercel.app")
 public class ApiController {
 
     @Autowired

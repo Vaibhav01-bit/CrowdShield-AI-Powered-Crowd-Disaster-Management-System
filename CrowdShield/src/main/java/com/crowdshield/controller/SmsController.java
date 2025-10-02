@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api/sms")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "https://crowd-shield-ai-powered-crowd-disas.vercel.app")
 public class SmsController {
 
     @PostMapping("/send")
